@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Under Maintenance</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Karla:wght@400;500;600;700&display=swap');
+
+  :root{
+    --pegboard:#3c4a4a;      /* slate-teal workshop board, not the usual black/navy */
+    --pegboard-dark:#313d3d;
+    --paper:#f1e8d6;         /* kraft/cream note paper */
+    --paper-edge:#e4d8bd;
+    --ink:#2b2420;           /* warm near-black, not pure #000 */
+    --muted:#746a5c;
+    --brass:#c2872f;         /* hammer / accent, avoids terracotta & neon */
+    --brass-deep:#8a5a1f;
+    --sage:#8fa38a;          /* washi tape */
+    --wood:#6b4226;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background-color:var(--pegboard);
+    background-image:
+      radial-gradient(rgba(255,255,255,.06) 1.4px, transparent 1.4px);
+    background-size:34px 34px;
+    background-position:17px 17px;
+    font-family:'Karla', sans-serif;
+    overflow:hidden;
+    position:relative;
+    padding:24px;
+  }
+
+  /* faint chalk-outline tools "hanging" on the pegboard, quiet decoration */
+  .tool-outline{
+    position:absolute;
+    opacity:.14;
+    stroke:#ffffff;
+    fill:none;
+    stroke-width:2.2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+  .tool-outline.wrench{ top:8%; left:6%; width:110px; transform:rotate(-18deg); }
+  .tool-outline.screwdriver{ bottom:9%; right:7%; width:90px; transform:rotate(24deg); }
+  .tool-outline.hook{ top:9%; right:9%; width:64px; opacity:.16; stroke-dasharray:4 5; }
+
+  @media (max-width:640px){
+    .tool-outline{ display:none; }
+  }
+
+  /* stacked paper effect behind the main note */
+  .stack{
+    position:relative;
+    max-width:460px;
+    width:100%;
+  }
+  .stack::before, .stack::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:var(--paper-edge);
+    border-radius:6px;
+  }
+  .stack::before{ transform:rotate(-4.2deg); z-index:0; }
+  .stack::after{ transform:rotate(3.1deg); z-index:0; }
+
+  .note{
+    position:relative;
+    z-index:2;
+    background:var(--paper);
+    border-radius:6px;
+    padding:52px 40px 44px;
+    text-align:center;
+    transform:rotate(-1.1deg);
+    box-shadow:0 22px 45px rgba(0,0,0,.35), 0 2px 0 rgba(0,0,0,.05) inset;
+    animation:settle .7s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  /* subtle paper grain */
+  .note::after{
+    content:"";
+    position:absolute; inset:0;
+    border-radius:6px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/></svg>");
+    pointer-events:none;
+  }
+
+  /* washi tape holding the note up */
+  .tape{
+    position:absolute;
+    width:86px; height:26px;
+    top:-14px;
+    background:repeating-linear-gradient(135deg, var(--sage), var(--sage) 6px, #a3b59d 6px, #a3b59d 12px);
+    opacity:.85;
+    box-shadow:0 3px 6px rgba(0,0,0,.2);
+  }
+  .tape.left{ left:24px; transform:rotate(-8deg); }
+  .tape.right{ right:20px; transform:rotate(6deg); }
+
+  /* hammer + ring */
+  .rig{
+    position:relative;
+    width:96px; height:96px;
+    margin:0 auto 30px;
+  }
+  .rig svg.ring{
+    position:absolute; inset:0;
+    animation:spin 3.4s linear infinite;
+  }
+  .rig svg.ring circle{
+    fill:none;
+    stroke:var(--brass);
+    stroke-width:3.2;
+    stroke-linecap:round;
+    stroke-dasharray:34 100;
+    opacity:.75;
+  }
+  .hammer{
+    position:absolute;
+    left:50%; top:50%;
+    width:56px; height:56px;
+    margin-left:-28px; margin-top:-30px;
+    transform-origin:50% 90%;
+    animation:swing 1.6s ease-in-out infinite;
+  }
+  .spark{
+    position:absolute;
+    width:5px; height:5px;
+    border-radius:50%;
+    background:var(--brass);
+    opacity:0;
+  }
+  .spark.s1{ left:22px; top:60px; animation:spark 1.6s ease-out infinite; }
+  .spark.s2{ left:32px; top:64px; animation:spark 1.6s ease-out .08s infinite; }
+  .spark.s3{ left:42px; top:60px; animation:spark 1.6s ease-out .04s infinite; }
+
+  h1{
+    font-family:'Big Shoulders Display', sans-serif;
+    font-weight:800;
+    font-size:clamp(1.9rem, 6vw, 2.5rem);
+    letter-spacing:1px;
+    color:var(--ink);
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+
+  p{
+    color:var(--muted);
+    font-size:1.02rem;
+    line-height:1.65;
+    max-width:340px;
+    margin:0 auto 28px;
+  }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    padding:9px 20px;
+    background:rgba(194,135,47,.12);
+    border:1px solid rgba(194,135,47,.4);
+    border-radius:100px;
+    margin-bottom:26px;
+  }
+  .dot{
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--brass);
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  .badge span{
+    font-family:'Karla', sans-serif;
+    font-weight:700;
+    font-size:.72rem;
+    letter-spacing:1.6px;
+    color:var(--brass-deep);
+    text-transform:uppercase;
+  }
+
+  .refresh{
+    display:inline-block;
+    font-family:'Karla', sans-serif;
+    font-weight:600;
+    font-size:.85rem;
+    color:var(--ink);
+    text-decoration:none;
+    border-bottom:1.5px solid var(--brass);
+    padding-bottom:2px;
+    cursor:pointer;
+    background:none; border:none; border-bottom:1.5px solid var(--brass);
+  }
+  .refresh:hover{ color:var(--brass-deep); }
+  .refresh:focus-visible{ outline:2px solid var(--brass); outline-offset:4px; border-radius:2px; }
+
+  @keyframes settle{ 0%{opacity:0; transform:translateY(24px) rotate(-1.1deg);} 100%{opacity:1; transform:translateY(0) rotate(-1.1deg);} }
+  @keyframes spin{ 100%{ transform:rotate(360deg); } }
+  @keyframes swing{
+    0%{ transform:rotate(-28deg); }
+    28%{ transform:rotate(14deg); }
+    42%{ transform:rotate(-4deg); }
+    60%,100%{ transform:rotate(-28deg); }
+  }
+  @keyframes spark{
+    0%,24%{ opacity:0; transform:translate(0,0) scale(.4); }
+    30%{ opacity:.9; }
+    46%{ opacity:0; transform:translate(var(--dx,10px),-14px) scale(1); }
+    100%{ opacity:0; }
+  }
+  .spark.s1{ --dx:-10px; }
+  .spark.s3{ --dx:10px; }
+  @keyframes pulse{ 0%,100%{ opacity:.5; transform:scale(.85);} 50%{ opacity:1; transform:scale(1.15);} }
+
+  @media (prefers-reduced-motion: reduce){
+    .rig svg.ring, .hammer, .spark, .dot, .note{ animation:none !important; }
+  }
+
+  @media (max-width:480px){
+    .note{ padding:44px 24px 36px; }
+  }
+</style>
+</head>
+<body>
+
+  <svg class="tool-outline wrench" viewBox="0 0 120 40"><path d="M10 20c0-6 5-11 11-11 3 0 5 1 7 3l58 28M84 8c6 0 11 5 11 11s-5 11-11 11-11-5-11-11 5-11 11-11z"/></svg>
+  <svg class="tool-outline screwdriver" viewBox="0 0 100 30"><path d="M4 15h20M6 9v12M24 15h50M74 6h18v18H74z"/></svg>
+  <svg class="tool-outline hook" viewBox="0 0 60 60"><circle cx="30" cy="10" r="5"/><path d="M30 15v14"/></svg>
+
+  <div class="stack">
+    <div class="note">
+      <div class="tape left"></div>
+      <div class="tape right"></div>
+
+      <div class="rig">
+        <svg class="ring" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="42"/>
+        </svg>
+      <svg class="hammer" viewBox="0 0 100 100">
+        <rect x="46" y="30" width="8" height="62" rx="4" fill="#6b4226"/>
+        <rect x="30" y="14" width="40" height="20" rx="8" fill="#c2872f" stroke="#8a5a1f" stroke-width="2"/>
+        <rect x="32" y="26" width="36" height="4" rx="2" fill="#e0aa5e" opacity="0.7"/>
+      </svg>
+        <div class="spark s1"></div>
+        <div class="spark s2"></div>
+        <div class="spark s3"></div>
+      </div>
+
+      <h1>Under Maintenance</h1>
+      <p>We've taken the site apart to fix a few things underneath. Everything goes back together shortly — thanks for bearing with us.</p>
+
+      <div class="badge">
+        <div class="dot"></div>
+        <span>Working On It</span>
+      </div>
+
+      <br>
+      <button class="refresh" onclick="location.reload()">Check again</button>
+    </div>
+  </div>
+
+</body>
+</html>
